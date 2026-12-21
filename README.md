@@ -1,0 +1,99 @@
+# m1-ethical-hacking-audit
+
+Préparation d'un audit de sécurité — laboratoire isolé OWASP Juice Shop (M1 Cybersécurité, Projet 1).
+
+> **Ethics first.** All traffic MUST stay on `127.0.0.1` or `192.168.56.x`, port `3000` only. No real target, no real credentials, no internet-facing scan. The RoE gatekeeper in `src/roe.py` enforces this programmatically and aborts on any out-of-scope URL.
+
+## 1. Structure
+
+```
+m1-ethical-hacking-audit/
+├── AGENTS.md
+├── requirements.txt
+├── docs/fiche_technique.md
+├── lab_setup/docker-compose.yml
+├── src/
+│   ├── __init__.py
+│   ├── roe.py                 # Rules of Engagement gatekeeper
+│   ├── evidence.py            # schema, redaction, normalization
+│   ├── checks.py              # 3 targeted low-impact checks
+│   └── audit_automation.py    # CLI entry point
+├── results/                   # generated: raw/, normalized/, rapport_preuve.md, audit.log
+└── topology/                  # lab diagram
+```
+
+## 2. Versions (documented for reproducibility)
+
+| Component | Version |
+|---|---|
+| Python | 3.12.10 (tested) — 3.10+ required |
+| requests | 2.31.0 (pinned) |
+| Docker Engine | 24+ / Docker Desktop |
+| OWASP Juice Shop | `bkimminich/juice-shop` (pin the digest in production of the lab) |
+| Ollama models | `qwen2.5-coder:7b`, `deepseek-r1:8b` (local, optional aid) |
+
+Record the exact image digest with `docker images --digests bkimminich/juice-shop`.
+
+## 3. Setup (copy-pasteable)
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows Git Bash: source .venv/Scripts/activate
+pip install -r requirements.txt
+
+# Start the isolated lab: bound to loopback ONLY
+docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+curl -I http://127.0.0.1:3000
+```
+
+## 4. Run the automation
+
+```bash
+python src/audit_automation.py \
+  --target http://127.0.0.1:3000 \
+  --checks health,login_probe,search_reflection \
+  --delay 0.5 --timeout 5
+```
+
+Options: `--output results` changes the output directory. An out-of-scope target exits with code `2` and prints `ROE VIOLATION` — this is the intended safety behavior.
+
+### What the 3 checks do
+
+| Check | Request | Data used |
+|---|---|---|
+| `health` | `GET /` | Passive fingerprint (title + headers) |
+| `login_probe` | `POST /rest/user/login` | One synthetic credential `probe-user@example.invalid` |
+| `search_reflection` | `GET /rest/products/search?q=<benign-marker>` | Random benign marker, no payload |
+
+No brute force, no active exploit payload, no third-party host.
+
+## 5. Outputs
+
+- `results/raw/*.json` — raw (redacted) response artifacts, with SHA-256 of the original body.
+- `results/normalized/evidence.jsonl` — one normalized record per check.
+- `results/normalized/evidence.csv` — flat export.
+- `results/rapport_preuve.md` — French table separating **fait observé / hypothèse / limite**.
+- `results/audit.log` — dated execution trace.
+
+## 6. Reproducibility checklist
+
+- [ ] Image tag/digest recorded above.
+- [ ] Python and `requests` versions recorded above.
+- [ ] Exact command line recorded in the report.
+- [ ] Seeds/timestamps: timestamps are UTC; check order is fixed by `--checks`.
+- [ ] RoE rejection tested: `python src/audit_automation.py --target http://example.com` must exit `2`.
+
+## 7. Limitations
+
+Fingerprinting is passive; a single synthetic login request proves nothing about authentication strength; reflection in a raw SPA response is not proof of XSS. All conclusions in the report are labeled as hypotheses and must be verified manually inside the lab.
+
+## 8. Résultats mesurés (21/12/2026)
+
+| Check | Statut | Durée | Fait observé |
+|---|---:|---:|---|
+| `health` (`GET /`) | 200 | 22,32 ms | `text/html; charset=UTF-8`, 9 984 octets, marqueur Juice Shop présent |
+| `login_probe` (`POST /rest/user/login`) | 401 | 66,58 ms | `Invalid email or password.`, 26 octets, token absent |
+| `search_reflection` (`GET /rest/products/search?q=...`) | 200 | 35,73 ms | marqueur non reflété, 26 963 octets |
+
+The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The container is bound to `127.0.0.1:3000` only (`docker port juice-shop` → `3000/tcp -> 127.0.0.1:3000`). Primary output is `results/normalized/evidence.jsonl` (3 records); there is no `audit_findings.json`. Evidence: `results/raw/`, `results/normalized/evidence.jsonl`, `results/audit.log`, `results/rapport_preuve.md`. Report: `docs/rapport_technique.md`. Topology: `topology/network_diagram.md`.
+

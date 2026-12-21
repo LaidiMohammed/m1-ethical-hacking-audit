@@ -1,0 +1,10 @@
+{
+  "check_id": "login_probe",
+  "timestamp_utc": "2026-12-21T08:49:21+00:00",
+  "target": "http://127.0.0.1:3000/",
+  "method": "GET",
+  "path": "n/a (login_probe)",
+  "status_code": null,
+  "response_headers": {},
+  "body_redacted": ""
+}
