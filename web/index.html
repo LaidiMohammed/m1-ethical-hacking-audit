@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M1 — Préparation d'un audit de sécurité</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
+    h1 { font-size: 1.8rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ddd; padding: .5rem; text-align: left; }
+    code { background: #f3f3f3; padding: .1rem .3rem; }
+    .note { color: #555; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Projet 1 — Préparation d'un audit de sécurité (OWASP Juice Shop)</h1>
+  <p>Laboratoire isolé : le navigateur ne cible aucun système externe. L'audit réel a été exécuté uniquement contre <code>127.0.0.1:3000</code>, avec un garde-fou RoE qui refuse toute autre adresse ou port.</p>
+
+  <h2>Trois contrôles ciblés</h2>
+  <table>
+    <tr><th>Contrôle</th><th>Requête</th><th>Statut</th><th>Durée</th></tr>
+    <tr><td>health</td><td><code>GET /</code></td><td>200</td><td>22,32 ms</td></tr>
+    <tr><td>login_probe</td><td><code>POST /rest/user/login</code></td><td>401</td><td>66,58 ms</td></tr>
+    <tr><td>search_reflection</td><td><code>GET /rest/products/search?q=&lt;marqueur&gt;</code></td><td>200</td><td>35,73 ms</td></tr>
+  </table>
+  <p>Identifiant synthétique <code>probe-user@example.invalid</code> ; marqueur bénin aléatoire ; aucune charge utile active, aucun test destructif, aucun hôte tiers.</p>
+
+  <p class="note">Page de synthèse publique : aucune preuve brute ni donnée personnelle n'est exposée. Dépôt privé : <a href="https://github.com/LaidiMohammed/m1-ethical-hacking-audit">m1-ethical-hacking-audit</a>.</p>
+</body>
+</html>
