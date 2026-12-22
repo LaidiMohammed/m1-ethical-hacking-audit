@@ -54,7 +54,14 @@ streamlit run dashboard/app.py
 # Opens http://localhost:8501
 ```
 
-The dashboard reads only `results/normalized/evidence.jsonl` and `results/audit.log`. It shows the RoE scope, a colour-coded check table (200 green, 401 yellow, 403/500 red) and the last 10 audit-log lines. No network calls are made by the UI.
+The dashboard reads only `results/normalized/evidence.jsonl`, `results/audit.log` and `topology/network_diagram.png`. Features:
+- Findings table with severity badges (200 green, 401 yellow, 403/500 red, reflection orange)
+- Metric cards (checks run, findings, evidence SHA-256, run timestamp)
+- RoE scope panel (scope, window, stop conditions)
+- Host-only topology diagram (`topology/network_diagram.png`)
+- Audit log tail (last 10 lines) and CSV download
+
+No network calls are made by the UI.
 
 ## 4. Run the automation
 

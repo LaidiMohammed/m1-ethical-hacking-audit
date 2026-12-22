@@ -12,3 +12,6 @@ results/*.tmp
 ollama_models/
 pip_cache/
 
+# Runtime logs
+logs/
+
