@@ -46,6 +46,16 @@ docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
 curl -I http://127.0.0.1:3000
 ```
 
+## Dashboard (Streamlit)
+
+```bash
+pip install -r requirements.txt
+streamlit run dashboard/app.py
+# Opens http://localhost:8501
+```
+
+The dashboard reads only `results/normalized/evidence.jsonl` and `results/audit.log`. It shows the RoE scope, a colour-coded check table (200 green, 401 yellow, 403/500 red) and the last 10 audit-log lines. No network calls are made by the UI.
+
 ## 4. Run the automation
 
 ```bash

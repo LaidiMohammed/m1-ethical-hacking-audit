@@ -8,3 +8,7 @@ __pycache__/
 results/audit.log
 results/audit_log.jsonl
 results/*.tmp
+
+ollama_models/
+pip_cache/
+
