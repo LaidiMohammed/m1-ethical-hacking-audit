@@ -5,7 +5,6 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Regenerable execution trace
-results/audit.log
 results/audit_log.jsonl
 results/*.tmp
 

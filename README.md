@@ -114,3 +114,11 @@ Fingerprinting is passive; a single synthetic login request proves nothing about
 
 The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The container is bound to `127.0.0.1:3000` only (`docker port juice-shop` → `3000/tcp -> 127.0.0.1:3000`). Primary output is `results/normalized/evidence.jsonl` (3 records); there is no `audit_findings.json`. Evidence: `results/raw/`, `results/normalized/evidence.jsonl`, `results/audit.log`, `results/rapport_preuve.md`. Report: `docs/rapport_technique.md`. Topology: `topology/network_diagram.md`.
 
+## 9. Update 22/12/2026 - hardened proxy and header check
+
+- Lab topology changed: Juice Shop now listens on `127.0.0.1:3001` (container port 3000) and a hardened nginx reverse proxy serves `127.0.0.1:3000` (config: `config/nginx-p1-proxy.conf`, Docker network `p1lab`).
+- New evidence tool: `src/header_audit.py` (security headers + SHA-256 of the response body).
+- Before/after evidence: `results/header_checks/before_direct.json`, `after_proxy.json`; summary in `results/header_checks/mitigation_before_after.md`.
+- New documents: `docs/ROE.md`, `docs/AUDIT_PLAN.md`, `docs/LAB_COMPARISON.md`, `DEMO.md`.
+- `results/audit.log` is now tracked (required evidence).
+
