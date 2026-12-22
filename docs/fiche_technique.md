@@ -3,7 +3,7 @@
 ## 1. Identité du projet
 - **Titre :** Préparation d'un audit de sécurité en laboratoire isolé (OWASP Juice Shop)
 - **Matière :** M1 Cybersécurité — Piratage Éthique / Projet 1
-- **Équipe :** [à compléter] · **Encadrant :** [à compléter]
+- **Équipe :** Laidi Mohammed (monôme) · **Encadrant :** non renseigné
 - **Date :** 22/12/2026
 - **Dépôt :** `m1-ethical-hacking-audit` (privé) · **Dashboard :** `http://127.0.0.1:8501`
 
