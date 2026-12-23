@@ -16,6 +16,15 @@ class RoePerimeterTest(unittest.TestCase):
         for host in ("127.0.0.1", "localhost", "::1"):
             self.assertTrue(is_allowed_host(host), host)
 
+    def test_host_only_subnet_allowed_q5(self):
+        # Q5 confirmed (oui): 192.168.56.0/24 stays in scope per AGENTS.md/topology.
+        self.assertTrue(is_allowed_host("192.168.56.10"))
+        self.assertEqual(
+            validate_target("http://192.168.56.10:3000/"),
+            "http://192.168.56.10:3000/",
+        )
+        self.assertFalse(is_allowed_host("192.168.57.10"))
+
     def test_public_ip_refused(self):
         self.assertFalse(is_allowed_host("8.8.8.8"))
         with self.assertRaises(RoEViolation):

@@ -20,6 +20,14 @@ sur un système tiers.
 Aucun autre actif n'entre dans le périmètre. Le réseau `192.168.56.0/24` est accepté par
 le garde-fou mais **n'est pas utilisé** dans cette session.
 
+**Décision Q5 (23/12/2026) : conserver `192.168.56.0/24`.** Ce sous-réseau fait partie du
+périmètre documenté du projet : `AGENTS.md` impose « only 127.0.0.1 or 192.168.56.x » et
+`topology/network_diagram.md` décrit le réseau host-only VirtualBox (VM Kali analyste en
+`192.168.56.10`). Le laboratoire construit pour cette session n'utilise que `127.0.0.1` :
+le sous-réseau est donc accepté par le garde-fou pour la variante VM documentée, sans avoir
+généré aucun trafic. Comportement verrouillé par `tests/test_roe.py`
+(`test_host_only_subnet_allowed_q5`).
+
 ## 3. Opérations autorisées
 - `GET /` (empreinte passive des en-têtes).
 - `POST /rest/user/login` avec un identifiant **synthétique** (`probe-user@example.invalid`).
