@@ -29,10 +29,10 @@ m1-ethical-hacking-audit/
 | Python | 3.12.10 (tested) — 3.10+ required |
 | requests | 2.31.0 (pinned) |
 | Docker Engine | 24+ / Docker Desktop |
-| OWASP Juice Shop | `bkimminich/juice-shop` (pin the digest in production of the lab) |
+| OWASP Juice Shop | `bkimminich/juice-shop@sha256:c8288fd8…` (digest pinned) |
 | Ollama models | `qwen2.5-coder:7b`, `deepseek-r1:8b` (local, optional aid) |
 
-Record the exact image digest with `docker images --digests bkimminich/juice-shop`.
+Pinned digest (verified 23/12/2026): `bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d`.
 
 ## 3. Setup (copy-pasteable)
 
@@ -42,7 +42,7 @@ source .venv/bin/activate          # Windows Git Bash: source .venv/Scripts/acti
 pip install -r requirements.txt
 
 # Start the isolated lab: bound to loopback ONLY
-docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d
 curl -I http://127.0.0.1:3000
 ```
 
