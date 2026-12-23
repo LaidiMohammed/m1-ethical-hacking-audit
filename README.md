@@ -50,8 +50,8 @@ curl -I http://127.0.0.1:3000
 
 ```bash
 pip install -r requirements.txt
-streamlit run dashboard/app.py
-# Opens http://localhost:8501
+streamlit run dashboard/app.py --server.address 127.0.0.1
+# Opens http://127.0.0.1:8501 (loopback only)
 ```
 
 The dashboard reads only `results/normalized/evidence.jsonl`, `results/audit.log` and `topology/network_diagram.png`. Features:

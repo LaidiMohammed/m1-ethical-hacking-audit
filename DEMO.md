@@ -9,7 +9,7 @@ docker ps --format "{{.Names}} {{.Status}} {{.Ports}}"
 docker port juice-shop
 Get-NetTCPConnection -LocalPort 3000,3001,8501 -State Listen | Select-Object LocalAddress,LocalPort
 ```
-**Attendu** : `juice-shop` Up `127.0.0.1:3001->3000/tcp`, `nginx-p1` Up `127.0.0.1:3000->80/tcp`, ports 3000/3001/8501 en écoute.
+**Attendu** : `juice-shop` Up `127.0.0.1:3001->3000/tcp`, `nginx-p1` Up `127.0.0.1:3000->80/tcp`, ports 3000/3001 en écoute, 8501 en écoute sur `127.0.0.1` uniquement.
 **Plan B** : montrer `docs/ROE.md` et la section « Environnement » du rapport.
 
 ## 2. Dashboard (1 min)
