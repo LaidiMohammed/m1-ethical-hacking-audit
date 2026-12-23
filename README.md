@@ -112,6 +112,9 @@ Fingerprinting is passive; a single synthetic login request proves nothing about
 | `login_probe` (`POST /rest/user/login`) | 401 | 66,58 ms | `Invalid email or password.`, 26 octets, token absent |
 | `search_reflection` (`GET /rest/products/search?q=...`) | 200 | 35,73 ms | marqueur non reflété, 26 963 octets |
 
+Campagne du 21/12/2026 (accès direct). Le rapport (`docs/rapport_technique.md` §6) présente
+la campagne distincte du 22/12/2026 via le proxy durci (24,06 / 107,26 / 69,68 ms).
+
 The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The container is bound to `127.0.0.1:3000` only (`docker port juice-shop` → `3000/tcp -> 127.0.0.1:3000`). Primary output is `results/normalized/evidence.jsonl` (3 records); there is no `audit_findings.json`. Evidence: `results/raw/`, `results/normalized/evidence.jsonl`, `results/audit.log`, `results/rapport_preuve.md`. Report: `docs/rapport_technique.md`. Topology: `topology/network_diagram.md`.
 
 ## 9. Update 22/12/2026 - hardened proxy and header check
@@ -121,4 +124,5 @@ The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The cont
 - Before/after evidence: `results/header_checks/before_direct.json`, `after_proxy.json`; summary in `results/header_checks/mitigation_before_after.md`.
 - New documents: `docs/ROE.md`, `docs/AUDIT_PLAN.md`, `docs/LAB_COMPARISON.md`, `DEMO.md`.
 - `results/audit.log` is now tracked (required evidence).
+- Animated presentation dashboard (static HTML, data from `results/`): `dashboard/animated_dashboard.html`.
 

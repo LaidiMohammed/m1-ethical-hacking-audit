@@ -18,7 +18,7 @@ Conformément au sujet « Préparation d'un audit de sécurité », le projet **
 Livrable central : un dossier d'audit préparatoire réutilisable, reproductible et sans impact hors du laboratoire local.
 
 ## 3. Contexte et problématique
-Comment préparer un audit crédible et traçable sans jamais sortir du laboratoire local ? Le cadrage est à la fois éthique et légal : **loi algérienne 18-07** (protection des données personnelles) et **Code pénal, articles 394 et 395** (accès non autorisé à un système informatique, corruption ou destruction de données). Le laboratoire n'utilise aucune donnée réelle : identifiant fabriqué `probe-user@example.invalid`, marqueur aléatoire bénin, aucune donnée de production.
+Comment préparer un audit crédible et traçable sans jamais sortir du laboratoire local ? Le cadrage est à la fois éthique et légal : **loi algérienne 18-07** (protection des données personnelles) et **Code pénal** (dispositions réprimant les atteintes aux systèmes de traitement automatisé : accès non autorisé, corruption ou destruction de données). Le laboratoire n'utilise aucune donnée réelle : identifiant fabriqué `probe-user@example.invalid`, marqueur aléatoire bénin, aucune donnée de production.
 
 ## 4. Périmètre et Règles d'Engagement (RoE)
 - **Cible :** `http://127.0.0.1:3000` (conteneur `juice-shop`, image `bkimminich/juice-shop`) ; la variante host-only `192.168.56.0/24` est acceptée par le garde-fou mais n'a pas été utilisée.

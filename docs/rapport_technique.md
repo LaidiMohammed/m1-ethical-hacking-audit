@@ -78,7 +78,7 @@ licences vérifiées est dans `docs/LAB_COMPARISON.md`.
 |---|---|---|
 | Proxy nginx (`nginx-p1`) | `127.0.0.1:3000` | en écoute |
 | Juice Shop (`juice-shop`) | `127.0.0.1:3001` (port conteneur 3000) | en écoute |
-| Dashboard Streamlit | `8501` | en écoute (`::`, voir limites) |
+| Dashboard Streamlit | `127.0.0.1:8501` | en écoute (boucle locale uniquement) |
 
 ### 5. Méthodologie (40 % théorie / 60 % pratique)
 
@@ -98,6 +98,9 @@ python src/audit_automation.py --target http://127.0.0.1:3000
 ```
 
 ### 6. Expérimentations
+
+Valeurs de la campagne du 22/12/2026 (via le proxy durci) ; la campagne distincte du
+21/12/2026 figure au `README.md` (§8).
 
 **Check `health`** (passif) : `GET /` → HTTP **200**, `Content-Type: text/html; charset=UTF-8`,
 **9 984 octets**, **24,06 ms** ; marqueur Juice Shop présent ; en-têtes `Cache-Control`, `Date`.
@@ -194,8 +197,9 @@ hypothèses sont explicitement séparées des faits dans `rapport_preuve.md`.
 **LIMITES.** Aucun test destructif ni scan hors `127.0.0.1` ; aucun contrôle de correction ;
 échantillon de trois tests applicatifs ; le normaliseur ne collecte pas les en-têtes de
 sécurité (CSP, `X-Frame-Options`, attributs de cookies) : leur absence ne peut pas être
-affirmée depuis ces preuves. Le dashboard Streamlit écoute sur toutes les interfaces
-(`::`) : il devrait être lié à `127.0.0.1` (recommandation). La CSP ajoutée est permissive.
+affirmée depuis ces preuves. Le dashboard Streamlit est lié à `127.0.0.1` uniquement
+(`--server.address 127.0.0.1` ; l'ancien écoute sur toutes les interfaces `::` a été
+corrigé). La CSP ajoutée est permissive.
 
 **ERREURS POSSIBLES.** Un identifiant synthétique pourrait être rejeté pour une raison
 autre qu'un contrôle d'authentification (rate limiting, WAF) ; le marqueur non reflété
@@ -208,7 +212,7 @@ la distinction fait / hypothèse et par la vérification des preuves brutes.
 Non exhaustives et non érigées en constats : maintenir une CSP stricte (retirer
 `unsafe-inline`/`unsafe-eval` si possible), `HttpOnly`/`Secure`/`SameSite` sur les cookies
 de session, limitation des tentatives d'authentification, validation et encodage des
-entrées, liaison du dashboard à `127.0.0.1`, et conservation du proxy durci sur le port 3000.
+entrées, maintien de la liaison du dashboard à `127.0.0.1`, et conservation du proxy durci sur le port 3000.
 
 ### 10. Reproductibilité
 
@@ -230,8 +234,9 @@ docker run -d --name nginx-p1 --network p1lab -p 127.0.0.1:3000:80 `
 
 ### 11. Éthique
 
-En Algérie, la **loi 18-07** (protection des données personnelles) et le **Code pénal,
-articles 394-395** (accès non autorisé, corruption de données) motivent un laboratoire
+En Algérie, la **loi 18-07** (protection des données personnelles) et le **Code pénal**
+(dispositions réprimant les atteintes aux systèmes de traitement automatisé : accès non
+autorisé, corruption de données) motivent un laboratoire
 strictement synthétique. Le périmètre est appliqué deux fois : contractuellement (RoE,
 `docs/ROE.md`) et techniquement (`src/roe.py` refuse toute URL hors périmètre avant
 l'envoi). Aucune cible réelle, aucun scan Internet, aucune donnée de production. Les trois

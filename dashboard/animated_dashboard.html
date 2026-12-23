@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1 · Audit OWASP Juice Shop</title>
+<style>
+:root{
+  --bg:#070b14;--panel:#0d1424;--line:#1c2a44;--text:#e6edf8;--muted:#8a9ab8;
+  --cyan:#29d3ff;--green:#3ddc97;--amber:#ffb84d;--red:#ff5d73;--violet:#9d7bff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif}
+body{background:
+  radial-gradient(1200px 600px at 10% -10%, rgba(41,211,255,.12), transparent 60%),
+  radial-gradient(900px 500px at 110% 10%, rgba(157,123,255,.10), transparent 60%),
+  var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;
+  background-image:linear-gradient(var(--cyan) 1px,transparent 1px),linear-gradient(90deg,var(--cyan) 1px,transparent 1px);
+  background-size:44px 44px;animation:grid 18s linear infinite}
+@keyframes grid{to{background-position:44px 44px}}
+body::after{content:"";position:fixed;left:0;right:0;height:120px;top:-120px;pointer-events:none;
+  background:linear-gradient(transparent,rgba(41,211,255,.06),transparent);animation:scan 6s linear infinite}
+@keyframes scan{to{top:110%}}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;border-bottom:1px solid var(--line);position:relative;z-index:1}
+h1{font-size:22px;margin:0;letter-spacing:.3px}
+h1 small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:4px}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--green)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(61,220,151,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+main{padding:24px 32px 40px;position:relative;z-index:1;display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;opacity:0;transform:translateY(12px);animation:rise .6s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.card h2{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.kpi{grid-column:span 3}
+.kpi .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:13px;margin-top:4px}
+.kpi.c .v{color:var(--cyan)} .kpi.g .v{color:var(--green)} .kpi.a .v{color:var(--amber)} .kpi.v2 .v{color:var(--violet)}
+.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+/* flow */
+.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px}
+.node{flex:1;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:12px;background:#0a1222;font-size:13px}
+.node b{display:block;font-size:15px;margin-bottom:4px}
+.node.ok{border-color:rgba(61,220,151,.45)} .node.ok b{color:var(--green)}
+.node.lab{border-color:rgba(41,211,255,.45)} .node.lab b{color:var(--cyan)}
+.track{position:relative;height:2px;flex:.7;background:linear-gradient(90deg,transparent,var(--line),transparent);overflow:visible}
+.packet{position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);animation:go 2.6s linear infinite}
+.packet.back{background:var(--green);box-shadow:0 0 14px var(--green);animation:back 2.6s linear infinite}
+@keyframes go{from{left:0;opacity:0}10%{opacity:1}90%{opacity:1}to{left:100%;opacity:0}}
+@keyframes back{from{left:100%;opacity:0}10%{opacity:1}90%{opacity:1}to{left:0;opacity:0}}
+.netnote{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+/* checks table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+tr{opacity:0;animation:rise .5s forwards}
+tr:nth-child(2){animation-delay:.12s}tr:nth-child(3){animation-delay:.24s}tr:nth-child(4){animation-delay:.36s}tr:nth-child(5){animation-delay:.48s}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12px}
+.b200{background:rgba(61,220,151,.15);color:var(--green)}
+.b401{background:rgba(255,184,77,.15);color:var(--amber)}
+.bmiss{background:rgba(255,93,115,.15);color:var(--red)}
+.mono{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+/* bars */
+.bar{margin:9px 0}
+.bar .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar .track2{height:10px;border-radius:6px;background:#0a1222;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;width:0;border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+/* log */
+.log{background:#05080f;border:1px solid var(--line);border-radius:10px;padding:12px;height:230px;overflow:hidden;font-family:Consolas,monospace;font-size:12.5px;line-height:1.7;color:#b9c6df;position:relative}
+.log div{opacity:0;animation:rise .4s forwards;white-space:nowrap}
+.log .i{color:var(--cyan)} .log .w{color:var(--amber)} .log .ok{color:var(--green)}
+.cursor::after{content:"▍";color:var(--cyan);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* headers */
+.hdr{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;font-size:13px;align-items:center}
+.hdr .k{color:var(--muted)}
+.chg{color:var(--green);font-weight:700;animation:flash 2.4s infinite}
+@keyframes flash{50%{text-shadow:0 0 12px var(--green)}}
+.foot{grid-column:span 12;color:var(--muted);font-size:12px;text-align:center;padding-top:6px}
+@media (max-width:900px){.kpi,.span-8,.span-4,.span-6{grid-column:span 12}.flow{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card,tr,.log div{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Audit OWASP Juice Shop — préparation<small>Projet 1 · M1 Cybersécurité · cible loopback uniquement</small></h1>
+  <div class="live"><span class="dot"></span> Périmètre 127.0.0.1 · 3 contrôles + 1 correctif mesuré</div>
+</header>
+
+<main>
+  <section class="card kpi c" style="animation-delay:.05s"><div class="v" data-count="4">0</div><div class="l">Contrôles exécutés (dont avant/après)</div></section>
+  <section class="card kpi g" style="animation-delay:.12s"><div class="v" data-count="2">0</div><div class="l">En-têtes de sécurité ajoutés</div></section>
+  <section class="card kpi a" style="animation-delay:.19s"><div class="v" data-count="0">0</div><div class="l">Requêtes hors boucle locale (journal)</div></section>
+  <section class="card kpi v2" style="animation-delay:.26s"><div class="v">SHA identique</div><div class="l">Corps de réponse avant / après proxy</div></section>
+
+  <section class="card span-12" style="animation-delay:.3s">
+    <h2>Chemin de la requête</h2>
+    <div class="flow">
+      <div class="node lab"><b>Client</b>Hôte local</div>
+      <div class="track"><span class="packet" style="animation-delay:0s"></span><span class="packet" style="animation-delay:1.3s"></span></div>
+      <div class="node ok"><b>nginx durci</b>127.0.0.1:3000<br><span class="mono">server_tokens off · CSP · Referrer</span></div>
+      <div class="track"><span class="packet" style="animation-delay:.6s"></span><span class="packet" style="animation-delay:1.9s"></span></div>
+      <div class="node lab"><b>Juice Shop</b>127.0.0.1:3001<br><span class="mono">conteneur p1lab</span></div>
+    </div>
+    <div class="netnote">Aucune requête ne quitte la machine. Le garde-fou <span class="mono">src/roe.py</span> refuse toute adresse hors boucle locale.</div>
+  </section>
+
+  <section class="card span-8" style="animation-delay:.36s">
+    <h2>Contrôles et résultats observés</h2>
+    <table>
+      <thead><tr><th>Contrôle</th><th>Requête</th><th>Statut</th><th>Durée</th><th>Fait observé</th></tr></thead>
+      <tbody>
+        <tr><td>health</td><td class="mono">GET /</td><td><span class="badge b200">200</span></td><td>24,06 ms</td><td>9 984 o · marqueur Juice Shop</td></tr>
+        <tr><td>login_probe</td><td class="mono">POST /rest/user/login</td><td><span class="badge b401">401</span></td><td>107,26 ms</td><td>Message générique · jeton absent</td></tr>
+        <tr><td>search_reflection</td><td class="mono">GET /rest/products/search</td><td><span class="badge b200">200</span></td><td>69,68 ms</td><td>Marqueur non reflété</td></tr>
+        <tr><td>header_check</td><td class="mono">GET / (avant → après)</td><td><span class="badge b200">200</span></td><td>—</td><td>CSP et Referrer-Policy ajoutés</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card span-4" style="animation-delay:.42s">
+    <h2>En-têtes avant / après</h2>
+    <div class="hdr">
+      <span class="k">Server</span><span class="mono">absent</span><span class="chg">nginx</span>
+      <span class="k">Content-Security-Policy</span><span class="mono">absent</span><span class="chg">ajouté</span>
+      <span class="k">Referrer-Policy</span><span class="mono">absent</span><span class="chg">no-referrer</span>
+      <span class="k">X-Frame-Options</span><span class="mono">SAMEORIGIN</span><span class="mono">transmis</span>
+      <span class="k">X-Content-Type-Options</span><span class="mono">nosniff</span><span class="mono">transmis</span>
+    </div>
+    <div class="netnote" style="margin-top:12px">CSP actuelle permissive (unsafe-inline / unsafe-eval) : à resserrer.</div>
+  </section>
+
+  <section class="card span-6" style="animation-delay:.48s">
+    <h2>Couverture de la sécurité web (OWASP Top 10 2021)</h2>
+    <div class="bar"><div class="row"><span>A05 · Security Misconfiguration (health, header_check)</span><span>2 / 4 contrôles</span></div><div class="track2"><div class="fill" data-w="50" style="background:linear-gradient(90deg,var(--cyan),var(--green))"></div></div></div>
+    <div class="bar"><div class="row"><span>A07 · Authentication Failures (login_probe)</span><span>1 / 4 contrôle</span></div><div class="track2"><div class="fill" data-w="25" style="background:linear-gradient(90deg,var(--amber),var(--cyan))"></div></div></div>
+    <div class="bar"><div class="row"><span>A03 · Injection (search_reflection)</span><span>1 / 4 contrôle</span></div><div class="track2"><div class="fill" data-w="25" style="background:linear-gradient(90deg,var(--violet),var(--cyan))"></div></div></div>
+    <div class="netnote">Une absence de réflexion ne prouve pas l'absence de vulnérabilité : c'est une limite assumée.</div>
+  </section>
+
+  <section class="card span-6" style="animation-delay:.54s">
+    <h2>Journal d'audit <span class="mono">results/audit.log</span></h2>
+    <div class="log" id="log"></div>
+  </section>
+
+  <div class="foot">Données issues de results/normalized/evidence.jsonl, results/header_checks/*.json et results/audit.log · 22/12/2026</div>
+</main>
+
+<script>
+// Count-up for KPI values
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const target=+el.dataset.count;let n=0;const step=()=>{n=Math.min(target,n+1);el.textContent=n;if(n<target)setTimeout(step,140)};
+  setTimeout(step,400);
+});
+// Bars grow
+setTimeout(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),500);
+// Log feed (real lines from audit.log)
+const lines=[
+ ['i','2026-12-22 21:12:30,149 | INFO | Audit started | target=http://127.0.0.1:3000/ | checks=health,login_probe,search_reflection'],
+ ['i','2026-12-22 21:12:30,149 | INFO | Running check: health'],
+ ['i','2026-12-22 21:12:30,681 | INFO | Running check: login_probe'],
+ ['i','2026-12-22 21:12:31,291 | INFO | Running check: search_reflection'],
+ ['ok','2026-12-22 21:12:31,878 | INFO | Evidence written to results'],
+ ['w','21/12 09:49 | WARNING | Connection aborted (conteneur recréé) : tentative conservée pour traçabilité'],
+ ['ok','Statut : 3 enregistrements valides · SHA-256 du corps identique après proxy']
+];
+const logEl=document.getElementById('log');
+lines.forEach(([c,t],i)=>{const d=document.createElement('div');d.className=c;d.style.animationDelay=(0.6+i*0.45)+'s';d.textContent=t;logEl.appendChild(d)});
+const cur=document.createElement('div');cur.className='cursor';cur.style.opacity=1;cur.style.animation='none';logEl.appendChild(cur);
+</script>
+</body>
+</html>

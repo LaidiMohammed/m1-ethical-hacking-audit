@@ -14,7 +14,7 @@ sur un système tiers.
 |---|---|---|
 | Proxy inverse nginx (`nginx-p1`, nginx:alpine) | `127.0.0.1:3000` | point d'entrée audité (en-têtes de sécurité) |
 | Application Juice Shop (`juice-shop`, bkimminich/juice-shop) | `127.0.0.1:3001` (port conteneur 3000) | cible applicative |
-| Dashboard Streamlit (`dashboard/app.py`) | `127.0.0.1:8501` (écoute `::`) | restitution des preuves |
+| Dashboard Streamlit (`dashboard/app.py`) | `127.0.0.1:8501` (boucle locale uniquement) | restitution des preuves |
 | Réseau Docker `p1lab` | interne | communication proxy → application |
 
 Aucun autre actif n'entre dans le périmètre. Le réseau `192.168.56.0/24` est accepté par
