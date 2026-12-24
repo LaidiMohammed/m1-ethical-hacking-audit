@@ -136,6 +136,12 @@ Détail : `results/header_checks/mitigation_before_after.md`.
 | `X-Content-Type-Options` | `nosniff` | `nosniff` (transmis) |
 | SHA-256 du corps | `e3a20390…039b` | `e3a20390…039b` (identique) |
 
+**Contrôles passifs supplémentaires (24/12/2026, `results/header_checks/passive_controls.md`) :**
+aucun cookie émis sur `GET /` anonyme, en direct comme via le proxy (attributs
+HttpOnly/Secure/SameSite non applicables à cette réponse) ; HSTS absent des deux côtés
+(HTTP local sans TLS, non applicable en l'état) ; `Access-Control-Allow-Origin: *` émis
+par l'application et transmis par le proxy (politique permissive, discutée en recommandation).
+
 ### 7. Résultats
 
 | Contrôle | Méthode / chemin | Statut | Fait observé | Hypothèse | Limite |
