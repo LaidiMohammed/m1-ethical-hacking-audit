@@ -32,6 +32,6 @@ Get-ChildItem results\header_checks
 **Plan B** : relire les deux JSON : `Select-String -Path results\header_checks\*.json -Pattern missing_expected -Context 0,4`.
 
 ## 5. Rapport et dépôt (1 min)
-**À faire** : ouvrir `docs\rapport_technique.pdf` (6 pages) puis https://github.com/LaidiMohammed/m1-ethical-hacking-audit (privé).
+**À faire** : ouvrir `docs\rapport_technique.pdf` (4 pages) puis https://github.com/LaidiMohammed/m1-ethical-hacking-audit (privé).
 **Attendu** : rapport complet (Problématique → Éthique) et dépôt privé propre.
 **Plan B** : `docs\rapport_technique.md` et `git log --oneline -3`.

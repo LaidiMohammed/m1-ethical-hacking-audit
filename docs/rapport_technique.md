@@ -82,6 +82,46 @@ licences vérifiées est dans `docs/LAB_COMPARISON.md`.
 | Juice Shop (`juice-shop`) | `127.0.0.1:3001` (port conteneur 3000) | en écoute |
 | Dashboard Streamlit | `127.0.0.1:8501` | en écoute (boucle locale uniquement) |
 
+<svg viewBox="0 0 760 215" width="100%" height="auto" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Schéma du laboratoire P1">
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1565c0"/></marker></defs>
+<rect x="358" y="8" width="392" height="72" rx="10" fill="none" stroke="#90caf9" stroke-dasharray="5 4"/>
+<text x="368" y="22" font-size="11" fill="#1565c0">Réseau Docker p1lab — interne, aucun trafic externe</text>
+<g text-anchor="middle">
+<rect x="10" y="30" width="150" height="44" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="85" y="50" font-size="13" font-weight="bold" fill="#0d47a1">Scripts d'audit</text><text x="85" y="67" font-size="11" fill="#37474f">src/checks.py</text>
+<rect x="185" y="30" width="155" height="44" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="262" y="50" font-size="13" font-weight="bold" fill="#0d47a1">Garde-fou RoE</text><text x="262" y="67" font-size="11" fill="#37474f">roe.py — hors labo refusé</text>
+<rect x="365" y="30" width="170" height="44" rx="10" fill="#1565c0" stroke="#1565c0"/><text x="450" y="50" font-size="13" font-weight="bold" fill="#ffffff">Proxy nginx durci</text><text x="450" y="67" font-size="11" fill="#bbdefb">127.0.0.1:3000</text>
+<rect x="575" y="30" width="175" height="44" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="662" y="50" font-size="13" font-weight="bold" fill="#0d47a1">Juice Shop</text><text x="662" y="67" font-size="11" fill="#37474f">127.0.0.1:3001 (app.)</text>
+<rect x="185" y="125" width="160" height="44" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="265" y="145" font-size="13" font-weight="bold" fill="#0d47a1">Dashboard</text><text x="265" y="162" font-size="11" fill="#37474f">127.0.0.1:8501</text>
+<rect x="365" y="125" width="180" height="44" rx="10" fill="#1565c0" stroke="#1565c0"/><text x="455" y="145" font-size="13" font-weight="bold" fill="#ffffff">Preuves results/</text><text x="455" y="162" font-size="11" fill="#bbdefb">raw + normalisées · SHA-256</text>
+<rect x="575" y="125" width="170" height="44" rx="10" fill="#e3f2fd" stroke="#1565c0"/><text x="660" y="145" font-size="13" font-weight="bold" fill="#0d47a1">Rapport / fiche</text><text x="660" y="162" font-size="11" fill="#37474f">PDF 4 p. / 3 p.</text>
+</g>
+<g stroke="#1565c0" stroke-width="1.6" fill="none">
+<path d="M160 52 H183" marker-end="url(#a1)"/><path d="M340 52 H363" marker-end="url(#a1)"/><path d="M535 52 H573" marker-end="url(#a1)"/>
+<path d="M662 74 V102 H455 V123" marker-end="url(#a1)"/>
+<path d="M365 147 H347" marker-end="url(#a1)"/><path d="M545 147 H573" marker-end="url(#a1)"/>
+</g>
+</svg>
+
+*Figure 1 — Schéma du laboratoire P1 : toute requête d'audit passe le garde-fou RoE puis le proxy ; les preuves alimentent le dashboard et le rapport. Aucun trafic ne quitte la machine.*
+
+**Connexions et environnement de développement.** Le labo tourne sous **Docker
+Desktop** (démon local), piloté en **CLI** (`docker ps/run/start/network`) : conteneur
+`juice-shop` (image épinglée par digest) et proxy `nginx-p1` sur le réseau interne
+`p1lab`, publiés uniquement en boucle locale (3000/3001, Figure 2). Les scripts Python
+ne parlent qu'en **HTTP vers `127.0.0.1:3000`** (`requests`), après validation de chaque
+URL par le garde-fou RoE (`src/roe.py`) — aucune API externe, aucune clé. Le dashboard
+Streamlit (8501) lit les fichiers de preuves. **Environnement de développement**
+(distinct du runtime) : code et tests écrits avec un assistant local (OpenCode) sous
+pilotage de l'étudiant ; les scripts livrés sont autonomes. Un serveur **MCP lecture
+seule** du workspace a servi à la relecture externe des fichiers en développement,
+jamais à l'exécution de l'audit. Dépôt **GitHub privé**
+(`LaidiMohammed/m1-ethical-hacking-audit`) pour le versionnage uniquement.
+
+<p><img src="assets/docker_ps.png" width="100%" alt="Capture du terminal docker ps"></p>
+
+*Figure 2 — Capture `docker ps` (24/12/2026) : les deux conteneurs du labo, publiés en
+boucle locale uniquement.*
+
 ### 5. Méthodologie (40 % théorie / 60 % pratique)
 
 | Phase | Nature | Poids | Contenu |
