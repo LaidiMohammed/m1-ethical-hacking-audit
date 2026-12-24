@@ -64,7 +64,7 @@ Justification du choix de Juice Shop : application OWASP maintenue, vulnérabili
 | `search_reflection` | `GET /rest/products/search?q=m1audit64d47281` | 200 | 26 963 octets · 35,73 ms | marqueur non reflété |
 
 - 3 enregistrements normalisés ; conteneur vérifié via `docker port juice-shop` : `3000/tcp -> 127.0.0.1:3000`.
-- Rapport détaillé : `docs/rapport_technique.pdf` (4 pages) ; preuve reproductible : `results/rapport_preuve.md`.
+- Rapport détaillé : `docs/rapport_technique.pdf` (5 pages) ; preuve reproductible : `results/rapport_preuve.md`.
 
 ## 9. Reproductibilité et limites
 **Reproductibilité :** `docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop` puis `python src/audit_automation.py --target http://127.0.0.1:3000`. Versions, commandes et hachés SHA-256 consignés dans `README.md` et `results/rapport_preuve.md`.
@@ -82,4 +82,4 @@ Justification du choix de Juice Shop : application OWASP maintenue, vulnérabili
 ## 11. Contacts et liens
 - Repo : https://github.com/LaidiMohammed/m1-ethical-hacking-audit (PRIVATE)
 - Dashboard : http://127.0.0.1:8501
-- Rapport : `docs/rapport_technique.pdf` (4 pages) · Fiche : `docs/fiche_technique.pdf`
+- Rapport : `docs/rapport_technique.pdf` (5 pages) · Fiche : `docs/fiche_technique.pdf`
