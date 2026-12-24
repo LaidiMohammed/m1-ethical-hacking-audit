@@ -1,7 +1,9 @@
+<p><img src="assets/logo-univ-oran1.jpg" width="130" alt="Université Oran 1"></p>
+
 # Rapport Technique — Projet 1
 ## Préparation d'un audit de sécurité — OWASP Juice Shop (labo isolé)
 
-**Équipe :** Laidi Mohammed (monôme) — **Encadrant :** non renseigné — Date : 23/12/2026
+**Équipe :** Laidi Mohammed (monôme) — **Module :** Piratage éthique et défense des systèmes — **Promotion :** Master 1 Sécurité Informatique, Université Oran 1 — Date : 23/12/2026
 
 > **Déclaration de périmètre :** tous les tests actifs ont été limités au laboratoire local
 > (aucune adresse publique). Cible : `127.0.0.1:3000` uniquement (plage loopback
