@@ -18,6 +18,11 @@ from .roe import RoEViolation, validate_target
 
 CHECK_REGISTRY: Dict[str, Callable[..., "CheckOutcome"]] = {}
 
+# Fictitious synthetic credentials declared in docs/ROE.md and the technical report.
+# No real account, no real password, no brute force: exactly one probe request.
+SYNTHETIC_EMAIL = "probe-user@example.invalid"
+SYNTHETIC_PASSWORD = "Probe-Password-123!"
+
 
 def register(name: str) -> Callable:
     """Register a check function under a stable identifier."""
@@ -99,10 +104,7 @@ def check_health(session: requests.Session, base_url: str, timeout: float) -> Ch
 @register("login_probe")
 def check_login_probe(session: requests.Session, base_url: str, timeout: float) -> CheckOutcome:
     """One synthetic-credential probe of the local authentication endpoint."""
-    payload = {
-        "email": "probe-user@example.invalid",
-        "password": "Probe-Password-123!",
-    }
+    payload = {"email": SYNTHETIC_EMAIL, "password": SYNTHETIC_PASSWORD}
     outcome = _send(
         session, base_url, "POST", "/rest/user/login", timeout,
         json=payload, headers={"Content-Type": "application/json"},

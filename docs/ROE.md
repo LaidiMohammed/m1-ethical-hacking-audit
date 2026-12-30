@@ -1,6 +1,6 @@
 # Règles d'Engagement (RoE) — Audit OWASP Juice Shop
 
-Projet 1 · M1 Cybersécurité · Fenêtre d'audit : 22/12/2026 · Responsable : étudiant (équipe non renseignée)
+Projet 1 · M1 Cybersécurité · Fenêtre d'audit : 22/12/2026 · Étudiant : Laidi Mohammed (monôme, travail individuel, sans binôme) · Encadrant : équipe pédagogique M1 Sécurité Informatique, Université Oran 1
 
 ## 1. Contexte et autorisation
 L'audit est mené dans un **laboratoire local isolé**, sur une cible vulnérable par design
@@ -30,7 +30,9 @@ généré aucun trafic. Comportement verrouillé par `tests/test_roe.py`
 
 ## 3. Opérations autorisées
 - `GET /` (empreinte passive des en-têtes).
-- `POST /rest/user/login` avec un identifiant **synthétique** (`probe-user@example.invalid`).
+- `POST /rest/user/login` avec un identifiant **synthétique fictif** (`probe-user@example.invalid`,
+  mot de passe fictif `Probe-Password-123!` déclaré dans `src/checks.py` comme constante
+  `SYNTHETIC_PASSWORD` ; aucune donnée réelle ni aucun compte existant).
 - `GET /rest/products/search?q=<marqueur bénin>` (marqueur aléatoire, aucun payload).
 - Lecture des en-têtes de réponse et collecte de preuves (JSONL/CSV, SHA-256).
 - `docker ps`, `docker port`, `docker inspect`, `Get-NetTCPConnection` (inventaire défensif).
@@ -50,7 +52,8 @@ dashboard Streamlit (lecture seule), CLI Docker en lecture. Aucun scanner résea
 
 ## 6. Limites de charge
 - Une requête par endpoint et par exécution, espacées de 0,5 s.
-- Maximum 3 contrôles applicatifs par exécution, aucun test concurrent.
+- Maximum 4 contrôles applicatifs par exécution (`health`, `login_probe`,
+  `search_reflection`, `security_headers`), aucun test concurrent.
 - Aucune charge utile active, aucun envoi massif.
 
 ## 7. Précautions de sauvegarde
@@ -67,7 +70,7 @@ suppression de preuve.
 ## 9. Conservation des preuves
 Preuves brutes (`results/raw/`), normalisées (`results/normalized/evidence.jsonl` et
 `.csv`), en-têtes (`results/header_checks/`) et journal (`results/audit.log`) conservés
-dans le dépôt git privé, avec digests SHA-256, sans limite de durée prévue.
+dans le dépôt Git public, avec digests SHA-256, sans limite de durée prévue.
 
 ## 10. Déclaration
 Tous les tests actifs ont été limités au laboratoire local (aucune adresse publique).

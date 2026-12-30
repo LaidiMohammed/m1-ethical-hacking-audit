@@ -24,7 +24,7 @@ Le document complet est dans `docs/ROE.md`. En résumé :
 - **Exclu :** tout hôte non loopback, force brute, DoS, upload, exploitation, modification de l'application.
 - **Charge :** une requête par endpoint, 0,5 s d'espacement, 3 contrôles maximum par exécution.
 - **Conditions d'arrêt :** refus du garde-fou (`src/roe.py`, code 2), comportement inattendu, incident journalisé.
-- **Preuves :** conservées avec SHA-256 dans le dépôt git privé.
+- **Preuves :** conservées avec SHA-256 dans le dépôt Git public.
 
 Le gatekeeper `is_allowed_host()` n'accepte que la boucle locale (et `192.168.56.0/24`,
 non utilisée) ; `validate_target()` vérifie le schéma, l'absence de credentials, le port
@@ -37,24 +37,60 @@ non utilisée) ; `validate_target()` vérifie le schéma, l'absence de credentia
 | Exclu | hôtes non loopback, DNS, force brute, DoS, upload, exploitation |
 | Charge | 1 requête/endpoint, 0,5 s d'espacement, 3 contrôles maximum |
 | Arrêt | refus du garde-fou (code 2), comportement inattendu, incident journalisé |
-| Preuves | `results/` + SHA-256, dépôt git privé |
+| Preuves | `results/` + SHA-256, dépôt Git public |
 
 ### 3. État de l'art ciblé (théorie)
 
-L'OWASP Testing Guide (WSTG) et le PTES fournissent le cadre de préparation : périmètre,
-cartographie, tests ciblés, capitalisation des preuves. La surface d'attaque d'une
-application web s'aborde par les en-têtes de réponse (CSP, options de frame, transport),
-les cookies (`HttpOnly`, `Secure`, `SameSite`) et les points d'entrée utilisateur.
+**Audit de sécurité.** Un audit est une évaluation systématique d'un système selon des
+critères explicites (confidentialité, intégrité, disponibilité), distincte d'un test
+d'intrusion par son objectif de diagnostic et de conformité plutôt que de démonstration
+d'exploitation. La préparation représente la phase la plus structurante : inventaire des
+actifs, définition du périmètre, autorisation écrite (RoE), choix des outils et critères
+d'arrêt avant toute requête.
+
+**Règles d'Engagement (RoE).** Document contractuel qui fixe les actifs autorisés, les
+fenêtres temporelles, les opérations permises et interdites, la charge maximale, les
+conditions d'arrêt et la politique de conservation des preuves. Dans un laboratoire
+pédagogique isolé, la RoE est appliquée **par le code** (`src/roe.py`) et non seulement
+décrite : toute URL hors boucle locale est rejetée avant l'envoi de la requête.
+
+**OWASP WSTG et PTES.** L'OWASP Web Security Testing Guide (WSTG) organise les tests web
+en phases (revue de périmètre, cartographie, configuration, authentification, sessions,
+injection, etc.) avec des objectifs et des méthodes vérifiables. Le PTES (Penetration
+Testing Execution Standard) cadre le processus global en sept phases, de la prémédiation à
+la remise de rapport. Notre projet reprend ces deux référentiels à la phase de
+**préparation + tests ciblés à faible impact**, sans phase d'exploitation active.
+
+**OWASP Top 10 2021.** Classement consensuel des risques applicatifs les plus critiques.
+Trois catégories servent de grille de lecture à nos contrôles :
 
 | Contrôle | Catégorie OWASP Top 10 2021 | Question posée |
 |---|---|---|
 | `health` | **A05:2021 – Security Misconfiguration** | Quelle configuration est exposée par la réponse HTTP ? |
-| `login_probe` | **A07:2021 – Authentication Failures** | Comment l'endpoint d'authentification répond-il à un identifiant invalide ? |
+| `login_probe` | **A07:2021 – Identification and Authentication Failures** | Comment l'endpoint d'authentification répond-il à un identifiant invalide ? |
 | `search_reflection` | **A03:2021 – Injection** | Une entrée utilisateur est-elle reflétée dans la réponse brute ? |
+| `security_headers` | **A05:2021 – Security Misconfiguration** | Quels en-têtes de défense (CSP, X-Frame-Options, HSTS) sont présents ? |
+
+**Surface HTTP et preuves.** La surface d'attaque d'une application web s'aborde par les
+en-têtes de réponse (`Content-Security-Policy`, `X-Frame-Options`,
+`Strict-Transport-Security`), les cookies (`HttpOnly`, `Secure`, `SameSite`) et les points
+d'entrée utilisateur. Chaque observation est conservée avec un digest SHA-256 du corps
+brut et classée en **fait observé / hypothèse / limite** : une empreinte passive ou un
+identifiant synthétique ne constituent jamais une preuve de vulnérabilité exploitable.
+
+**Sources citées (consultées le 30/12/2026) :**
+
+| Source | URL | Rôle |
+|---|---|---|
+| OWASP WSTG v4.2 | https://owasp.org/www-project-web-security-testing-guide/ | Cadre de tests web |
+| OWASP Top 10 2021 | https://owasp.org/Top10/ | Grille de catégories de risques |
+| PTES (Penetration Testing Execution Standard) | http://www.pentest-standard.org/ | Processus d'audit en 7 phases |
+| OWASP Juice Shop (documentation officielle) | https://owasp.org/www-project-juice-shop/ | Choix de la cible pédagogique |
+| NIST SP 800-115 (Technical Guide to Information Security Testing) | https://csrc.nist.gov/pubs/sp/800/115/final | Bonnes pratiques de préparation et preuves |
 
 Ces notions servent de grille de lecture : elles ne sont **pas des constats** tant que les
-preuves ne les confirment pas. Le cadre est théorique à ~40 % ; l'implémentation
-(laboratoire, contrôles, outil) en représente ~60 %.
+preuves ne les confirment pas. Le cadre théorique représente ~40 % du travail ;
+l'implémentation (laboratoire, contrôles, outil) en représente ~60 %.
 
 ### 4. Environnement et ressources
 
@@ -67,8 +103,20 @@ preuves ne les confirment pas. Le cadre est théorique à ~40 % ; l'implémentat
 | pandas / Streamlit | PyPI | 22/12/2026 | 3.1.2 / 1.68.0 | BSD / Apache-2.0 | dashboard local |
 | Docker Engine | docker.com | 22/12/2026 | 29.9.3 | Apache-2.0 | isolation par conteneur |
 
-Le tableau comparatif des environnements possibles (Juice Shop, DVWA, WebGoat) avec les
-licences vérifiées est dans `docs/LAB_COMPARISON.md`.
+**Comparatif des environnements envisageables** (détail et liens dans `docs/LAB_COMPARISON.md`,
+vérifié le 22/12/2026) :
+
+| Environnement | Version / stack | Licence | Facilité d'installation | Documentation | Raison du choix / rejet |
+|---|---|---|---|---|---|
+| **OWASP Juice Shop (retenu)** | image `bkimminich/juice-shop` épinglée par digest ; SPA Node.js/Angular | MIT | **1 seul conteneur**, `docker run -p 127.0.0.1:3000:3000`, sans base externe | Documentation OWASP officielle, active | **Retenu** : isolation triviale, licence permissive, surface HTTP moderne adaptée aux contrôles passifs |
+| DVWA | PHP / MariaDB, `docker compose up -d` | GPL-3.0 | Compose 2 services (app + base de données) | `github.com/digininja/DVWA` (README + docs/) | Rejeté : complexité supplémentaire (base de données) sans bénéfice pour un audit d'en-têtes |
+| WebGoat | Java / Spring Boot, `webgoat/webgoat` | GPL-2.0-or-later | 1 conteneur, 2 ports (8080/9090) | `owasp.org/www-project-webgoat/` | Rejeté : leçons Java orientées exploitation, plus lourd que nécessaire pour la préparation |
+
+**Chronologie des dates du projet** (harmonisée) :
+- **21/12/2026** : campagne d'accès direct à `127.0.0.1:3000` (3 contrôles, `results/normalized/evidence.jsonl`).
+- **22/12/2026** : fenêtre d'audit RoE, mise en place du proxy nginx durci et campagne via proxy (`results/header_checks/`).
+- **24/12/2026** : première exportation PDF (6 pages) et captures `docker ps`.
+- **30/12/2026** : ajout du 4e contrôle `security_headers`, de l'analyse conceptuelle, de `DEMO.md` et mise à jour du rapport (§13).
 
 **Inventaire réel du laboratoire (22/12/2026) :**
 
@@ -110,7 +158,7 @@ Streamlit (8501) lit les fichiers de preuves. **Environnement de développement*
 (distinct du runtime) : code et tests écrits avec un assistant local (OpenCode) sous
 pilotage de l'étudiant ; les scripts livrés sont autonomes. Un serveur **MCP lecture
 seule** du workspace a servi à la relecture externe des fichiers en développement,
-jamais à l'exécution de l'audit. Dépôt **GitHub privé**
+jamais à l'exécution de l'audit. Dépôt **GitHub public**
 (`LaidiMohammed/m1-ethical-hacking-audit`) pour le versionnage uniquement.
 
 <p><img src="assets/docker_ps.png" width="100%" alt="Capture du terminal docker ps"></p>
@@ -124,16 +172,23 @@ boucle locale uniquement.*
 |---|---|---:|---|
 | WSTG, PTES, cadre légal, éthique | Théorie | 40 % | Périmètre, RoE, surface d'attaque |
 | Déploiement du lab | Pratique | 20 % | Docker, liaison locale, contrôle HTTP |
-| Contrôles ciblés | Pratique | 25 % | `health`, `login_probe`, `search_reflection`, `header_check` |
+| Contrôles ciblés | Pratique | 25 % | `health`, `login_probe`, `search_reflection`, `security_headers` |
 | Collecte et normalisation | Pratique | 10 % | `audit_automation.py`, JSONL/CSV, SHA-256, rédaction |
 | Restitution | Pratique | 5 % | `rapport_preuve.md`, `audit.log`, dashboard |
 
 Le plan d'audit complet (objectif, méthode, outil, résultat attendu, risque, preuve) est
 dans `docs/AUDIT_PLAN.md`. Commandes exactes :
 ```bash
-docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
-python src/audit_automation.py --target http://127.0.0.1:3000
+docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d
+python src/audit_automation.py --target http://127.0.0.1:3000 \
+  --checks health,login_probe,search_reflection,security_headers --delay 0.5 --timeout 5
 ```
+
+**Identifiants synthétiques déclarés.** Le contrôle `login_probe` envoie exactement une
+requête avec `SYNTHETIC_EMAIL = "probe-user@example.invalid"` et
+`SYNTHETIC_PASSWORD = "Probe-Password-123!"`, constantes déclarées dans `src/checks.py` et
+dans `docs/ROE.md`. Il s'agit d'un couple **fictif** (domaine `.invalid` réservé par RFC 2606),
+sans rapport avec un compte réel ; aucun mot de passe ni credential du laboratoire n'est publié.
 
 ### 6. Expérimentations
 
@@ -304,9 +359,9 @@ exécutable via `--checks health,login_probe,search_reflection,security_headers`
 l'outil `src/header_audit.py` déjà utilisé pour la comparaison avant/après proxy durci
 (`results/header_checks/mitigation_before_after.md`).
 
-**HYPOTHÈSE.** L'analyse conceptuelle documentée dans `docs/exploit_concept.md` (A03 Injection,
+**HYPOTHÈSE.** L'analyse conceptuelle documentée dans `docs/analyse_conceptuelle_injection.md` (A03 Injection,
 A05 Security Misconfiguration) illustre la démarche d'audit sans exécuter aucun payload.
 
 **LIMITE.** Aucune nouvelle campagne n'a été lancée pour ce contrôle au 30/12/2026 ; les chiffres
-du §6 restent ceux de la campagne du 22/12/2026. `docs/exploit_concept.md` ne constitue pas une
+du §6 restent ceux de la campagne du 22/12/2026. `docs/analyse_conceptuelle_injection.md` ne constitue pas une
 preuve de vulnérabilité. Démo reproductible : `DEMO.md` ; licence MIT : `LICENSE`.

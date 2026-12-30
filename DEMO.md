@@ -30,7 +30,7 @@
 
 - `results/raw/*.json` (SHA-256), `results/normalized/evidence.jsonl`, `results/audit.log`
 - `results/header_checks/mitigation_before_after.md` (avant/après durcissement)
-- `docs/ROE.md`, `docs/AUDIT_PLAN.md`, `docs/exploit_concept.md`, `topology/network_diagram.png`
+- `docs/ROE.md`, `docs/AUDIT_PLAN.md`, `docs/analyse_conceptuelle_injection.md`, `topology/network_diagram.png`
 
 ## Points à mettre en avant
 

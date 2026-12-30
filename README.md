@@ -2,6 +2,10 @@
 
 Préparation d'un audit de sécurité — laboratoire isolé OWASP Juice Shop (M1 Cybersécurité, Projet 1).
 
+**Équipe :** Laidi Mohammed (monôme, travail individuel) · **Encadrant :** équipe pédagogique
+M1 Sécurité Informatique, Université Oran 1 · **Dépôt public :**
+`https://github.com/LaidiMohammed/m1-ethical-hacking-audit`
+
 > **Ethics first.** All traffic MUST stay on `127.0.0.1` or `192.168.56.x`, port `3000` only. No real target, no real credentials, no internet-facing scan. The RoE gatekeeper in `src/roe.py` enforces this programmatically and aborts on any out-of-scope URL.
 
 ## 1. Structure
@@ -134,7 +138,7 @@ The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The cont
   python src/audit_automation.py --target http://127.0.0.1:3000 \
     --checks health,login_probe,search_reflection,security_headers --delay 0.5 --timeout 5
   ```
-- `docs/exploit_concept.md`: conceptual (non-executed) analysis of A03 Injection and
+- `docs/analyse_conceptuelle_injection.md`: conceptual (non-executed) analysis of A03 Injection and
   A05 Misconfiguration, strictly separating observed facts / hypotheses / limits.
 - `DEMO.md`: 3–5 min walkthrough including the RoE negative test (`--target http://example.com` → exit 2).
 - `LICENSE`: MIT.
