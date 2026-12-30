@@ -295,3 +295,18 @@ normalisées avec SHA-256, et un correctif mesuré (en-têtes de sécurité ajou
 proxy durci, corps de réponse identique). Les limites restent celles d'un échantillon
 passif : aucune vulnérabilité n'est prouvée, et chaque hypothèse doit être vérifiée
 manuellement dans le laboratoire.
+
+### 13. Mise à jour 30/12/2026 — quatrième contrôle et analyse conceptuelle
+
+**FAIT OBSERVÉ.** Un quatrième contrôle `security_headers` a été ajouté à `src/checks.py`
+(lecture passive de CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy et HSTS),
+exécutable via `--checks health,login_probe,search_reflection,security_headers`. Il complète
+l'outil `src/header_audit.py` déjà utilisé pour la comparaison avant/après proxy durci
+(`results/header_checks/mitigation_before_after.md`).
+
+**HYPOTHÈSE.** L'analyse conceptuelle documentée dans `docs/exploit_concept.md` (A03 Injection,
+A05 Security Misconfiguration) illustre la démarche d'audit sans exécuter aucun payload.
+
+**LIMITE.** Aucune nouvelle campagne n'a été lancée pour ce contrôle au 30/12/2026 ; les chiffres
+du §6 restent ceux de la campagne du 22/12/2026. `docs/exploit_concept.md` ne constitue pas une
+preuve de vulnérabilité. Démo reproductible : `DEMO.md` ; licence MIT : `LICENSE`.

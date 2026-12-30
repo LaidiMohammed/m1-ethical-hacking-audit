@@ -126,3 +126,16 @@ The RoE gatekeeper accepted `127.0.0.1:3000`; no request left the host. The cont
 - `results/audit.log` is now tracked (required evidence).
 - Animated presentation dashboard (static HTML, data from `results/`): `dashboard/animated_dashboard.html`.
 
+## 10. Update 30/12/2026 - 4th check, conceptual analysis & demo
+
+- New 4th check in `src/checks.py`: `security_headers` (passive read of CSP, X-Frame-Options,
+  X-Content-Type-Options, Referrer-Policy, HSTS). Run with:
+  ```bash
+  python src/audit_automation.py --target http://127.0.0.1:3000 \
+    --checks health,login_probe,search_reflection,security_headers --delay 0.5 --timeout 5
+  ```
+- `docs/exploit_concept.md`: conceptual (non-executed) analysis of A03 Injection and
+  A05 Misconfiguration, strictly separating observed facts / hypotheses / limits.
+- `DEMO.md`: 3–5 min walkthrough including the RoE negative test (`--target http://example.com` → exit 2).
+- `LICENSE`: MIT.
+

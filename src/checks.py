@@ -149,6 +149,35 @@ def check_search_reflection(session: requests.Session, base_url: str, timeout: f
     return outcome
 
 
+@register("security_headers")
+def check_security_headers(session: requests.Session, base_url: str, timeout: float) -> CheckOutcome:
+    """Passive read of security-relevant response headers on the local lab proxy."""
+    outcome = _send(session, base_url, "GET", "/", timeout)
+    expected = (
+        "content-security-policy",
+        "x-frame-options",
+        "x-content-type-options",
+        "referrer-policy",
+        "strict-transport-security",
+    )
+    present = [h for h in expected if h in outcome.response_headers]
+    missing = [h for h in expected if h not in outcome.response_headers]
+    outcome.observed_facts = (
+        f"GET / returned HTTP {outcome.status_code}; security headers present="
+        f"{', '.join(present) if present else 'none'}; missing="
+        f"{', '.join(missing) if missing else 'none'}."
+    )
+    outcome.hypothesis = (
+        "Absence of CSP / X-Frame-Options / HSTS on the proxy suggests a "
+        "default-hardening gap; must be checked against the lab threat model."
+    )
+    outcome.limitations = (
+        "Header presence does not prove correct policy values; no browser "
+        "enforcement was tested and no request left the isolated lab."
+    )
+    return outcome
+
+
 def build_session(timeout: float) -> requests.Session:
     """Create a hardened session: no proxy env, no redirects, fixed UA."""
     session = requests.Session()
